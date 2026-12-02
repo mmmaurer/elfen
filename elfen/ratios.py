@@ -1,10 +1,7 @@
 import polars as pl
 
-from .surface import (
-    get_num_tokens,
-    get_num_sentences,
-    get_num_types
-)
+from .surface import get_num_sentences, get_num_tokens, get_num_types
+
 
 def get_feature_token_ratio(data: pl.DataFrame,
                             features: list[str],

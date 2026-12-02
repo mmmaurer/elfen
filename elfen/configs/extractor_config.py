@@ -1,3 +1,15 @@
+"""Default feature-extraction configuration for the :class:`~elfen.extractor.Extractor`.
+
+``CONFIG_ALL`` is the canonical, ready-to-use configuration that enables every
+feature area supported by ELFEN. It is the default value of the ``config``
+argument of :class:`~elfen.extractor.Extractor`.
+"""
+
+#: Default configuration for the :class:`~elfen.extractor.Extractor`.
+#:
+#: It selects the SpaCy backbone, language and model, the text column, the
+#: maximum sequence length, the constant-column handling, and the full set of
+#: extractable features per feature area.
 CONFIG_ALL = {
     "backbone": "spacy",
     "language": "en",

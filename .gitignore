@@ -1,0 +1,10 @@
+
+__pycache__/
+docs/_build/
+.DS_Store
+*.egg-info/
+*.egg
+
+# ignore dirs and files for resource testing and development
+elfen_resources/
+test.ipynb

@@ -4,7 +4,6 @@ from text data.
 """
 import polars as pl
 
-
 ENT_TYPES = [
     'ORG', 'CARDINAL', 'DATE', 'GPE', 'PERSON', 'MONEY', 'PRODUCT', 'TIME',
     'PERCENT', 'WORK_OF_ART', 'QUANTITY', 'NORP', 'LOC', 'EVENT', 'ORDINAL',

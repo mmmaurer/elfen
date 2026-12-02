@@ -1,6 +1,15 @@
-# Spacy uses the Universal Dependencies (UD) tagset for dependency parsing
-# except for EN and DE languages. For these languages, Spacy uses the
-# ClearNLP dependency labels.
+"""Dependency label configurations for the SpaCy backbones.
+
+This module collects the sets of dependency labels that ELFEN uses when
+counting per-dependency-type features. SpaCy annotates EN and DE sentences
+with the ClearNLP dependency labels, while every other language follows the
+Universal Dependencies (UD) tagset.
+"""
+
+#: Dependency labels used by Spacy for EN and DE languages.
+#:
+#: Spacy uses the Universal Dependencies (UD) tagset for dependency parsing,
+#: except for EN and DE languages, where it uses the ClearNLP dependency labels.
 CLEARNLP_DEPENDENCIES_CONFIG = [
    "acl", "acomp", "advcl", "advmod", "agent", "amod", "appos", "attr", "aux",
     "auxpass", "case", "cc", "ccomp", "compound", "conj", "csubj", "csubjpass",
@@ -10,6 +19,8 @@ CLEARNLP_DEPENDENCIES_CONFIG = [
     "quantmod", "relcl", "root", "xcomp"
 ]
 
+#: Dependency labels from the Universal Dependencies (UD) tagset, used by
+#: Spacy for all languages except EN and DE (see ``CLEARNLP_DEPENDENCIES_CONFIG``).
 UNIVERSAL_DEPENDENCIES_CONFIG = [
    "nsubj", "obj", "iobj", "csubj", "ccomp", "xcomp", "obl", "vocative",
    "expl", "dislocated", "advcl", "advmod", "discourse", "aux", "cop", "mark",

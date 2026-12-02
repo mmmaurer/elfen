@@ -1,19 +1,32 @@
+"""Universal morphological (UD) feature-value configurations for ELFEN.
+
+Every constant in this module is a list of the valid values for a single
+Universal Dependencies (UD) universal morphological feature (see
+https://universaldependencies.org/u/feat/index.html). They are gathered into
+the :data:`MORPH_CONFIG` dictionary, which maps each universal part-of-speech
+(UPOS) tag to the set of morphological features that ELFEN extracts for it.
+"""
+
+#: Valid values for the UD ``Gender`` feature.
 GENDER = ["Com",
           "Fem",
           "Masc",
           "Neut"]
 
+#: Valid values for the UD ``Animacy`` feature.
 ANIMACITY = ["Anim",
              "Hum",
              "Inan",
              "Nhum"]
 
+#: Valid values for the UD ``Tense`` feature.
 TENSE = ["Fut",
          "Imp",
          "Past",
          "Pres",
          "Pqp"]
 
+#: Valid values for the UD ``Aspect`` feature.
 ASPECT = ["Hab",
                    "Imp",
                    "Iter",
@@ -21,6 +34,7 @@ ASPECT = ["Hab",
                    "Prog",
                    "Prosp"]
 
+#: Valid values for the UD ``Voice`` feature.
 VOICE = ["Act",
                   "Antip",
                   "Bfoc",
@@ -32,10 +46,13 @@ VOICE = ["Act",
                   "Pass",
                   "Rcp"]
 
+#: Valid values for the UD ``Polarity`` feature.
 POLARITY = ["Neg", "Pos"]
 
+#: Valid values for the UD ``Clusivity`` feature.
 CLUSIVITY = ["Ex", "In"]
 
+#: Valid values for the UD ``Number`` feature.
 NUMBER = ["Coll",
                    "Count",
                    "Dual",
@@ -48,7 +65,9 @@ NUMBER = ["Coll",
                    "Sing",
                    "Tri"]
 
-CASE = [ # Core
+#: Valid values for the UD ``Case`` feature, covering core, non-core, and
+#: local cases.
+CASE = [  # Core
                  "Abs",
                  "Acc",
                  "Erg",
@@ -86,6 +105,7 @@ CASE = [ # Core
                  "Sup",
                  "Ter",]
 
+#: Valid values for the UD ``Degree`` feature.
 DEGREE = ["Abs",
           "Aug",
           "Cmp",
@@ -94,6 +114,7 @@ DEGREE = ["Abs",
           "Pos",
           "Sup"]
 
+#: Valid values for the UD ``PronType`` feature.
 PRON_TYPE = ["Art",
                      "Dem",
                      "Emp",
@@ -106,8 +127,10 @@ PRON_TYPE = ["Art",
                      "Rel",
                      "Tot"]
 
+#: Valid values for the UD ``DeixisRef`` feature.
 DEIXIS_REF = ["0", "1"]
 
+#: Valid values for the UD ``Deixis`` feature.
 DEIXIS = ["Abv",
                    "Bel",
                    "Even",
@@ -116,22 +139,27 @@ DEIXIS = ["Abv",
                    "Prox",
                    "Remt",]
 
+#: Valid values for the UD ``Abbr`` feature.
 ABBR = ["Yes"]
 
+#: Valid values for the UD ``Foreign`` feature.
 FOREIGN = ["Yes"]
 
+#: Valid values for the UD ``Definite`` feature.
 DEFINITIVE = ["Com",
                      "Cons",
                      "Def",
                      "Ind",
                      "Spec"]
 
+#: Valid values for the UD ``Person`` feature.
 PERSON = ["0",
                    "1",
                    "2",
                    "3",
                    "4"]
 
+#: Valid values for the UD ``Mood`` feature.
 MOOD = ["Adm",
                  "Cnd",
                  "Des",
@@ -146,13 +174,18 @@ MOOD = ["Adm",
                  "Qot",
                  "Sub"]
 
+#: Valid values for the UD ``Polite`` feature.
 POLITE = ["Elev",
                    "Form",
                    "Humb",
                    "Infm"]
 
+#: Valid values for the UD ``Evident`` feature.
 EVIDENT = ["Fh", "Nfh"]
 
+#: Mapping of universal part-of-speech (UPOS) tags to the UD morphological
+#: features that ELFEN extracts for each of them, built from the feature-value
+#: constants defined above.
 MORPH_CONFIG = {
     # full UD universal features, 
     # check https://universaldependencies.org/u/feat/index.html

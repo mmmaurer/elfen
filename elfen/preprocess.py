@@ -22,7 +22,6 @@ The preprocessing steps implemented in this module are:
 import polars as pl
 import spacy
 from spacy_syllables import SpacySyllables
-import stanza
 
 def preprocess_data(data: pl.DataFrame,
                     text_column: str = 'text',
@@ -68,6 +67,13 @@ def preprocess_data(data: pl.DataFrame,
         processed = pl.Series("nlp", docs)
 
     elif backbone == 'stanza':
+        try:
+            import stanza
+        except ImportError as exc:
+            raise ImportError(
+                "The 'stanza' backbone requires the optional 'stanza' "
+                "dependency. Install it with: pip install 'elfen[stanza]'"
+            ) from exc
         nlp = stanza.Pipeline(model=model,
                               processors='tokenize,pos,lemma,depparse')
         

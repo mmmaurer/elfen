@@ -1,2 +1,2 @@
 from .extractor import Extractor
-from .resources import list_external_resources, get_bibtex
+from .resources import get_bibtex, list_external_resources

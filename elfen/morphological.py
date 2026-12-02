@@ -12,6 +12,7 @@ import polars as pl
 
 from .configs.morphological_config import MORPH_CONFIG
 
+
 def get_morph_feats(
         data: pl.DataFrame,
         backbone: str = 'spacy',

@@ -20,14 +20,13 @@ The readability scores implemented in this module are:
 import polars as pl
 
 from .surface import (
-    get_num_tokens,
-    get_num_sentences,
-    get_num_characters,
-    get_num_long_words
+        get_num_characters,
+        get_num_long_words,
+        get_num_sentences,
+        get_num_tokens,
 )
-from .util import (
-    zero_token_warning_nan
-)
+from .util import zero_token_warning_nan
+
 
 def get_num_syllables(data: pl.DataFrame,
                       backbone: str = 'spacy',

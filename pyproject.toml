@@ -4,32 +4,64 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "elfen"
-version = "1.3.5"
+version = "1.4.0"
 authors = [
   { name="Maximilian Maurer", email="mmmaurer@pm.me" },
 ]
 dependencies = [
-    "polars>=1.10.0",
-    "numpy>=1.26.4",
-    "scipy>=1.14.1",
-    "spacy>=3.7.5",
-    "spacy_syllables>=3.0.2",
-    "stanza>=1.8.2",
-    "Requests>=2.32.3",
-    "wn>=0.9.5",
-    "fastexcel>=0.12.0",
-    "spacy-transformers>=1.3.5",
-    "pyarrow>=19.0.0",
+    "polars>=1.10.0,<3",
+    # Lower bounds are raised on newer Python versions where the oldest
+    # releases do not provide wheels (and often cannot be built).
+    "numpy>=1.26.4,<3; python_version < '3.13'",
+    "numpy>=2.1.0,<3; python_version == '3.13'",
+    "numpy>=2.3.2,<3; python_version >= '3.14'",
+    "scipy>=1.14.1,<2; python_version < '3.14'",
+    "scipy>=1.16.1,<2; python_version >= '3.14'",
+    "spacy>=3.7.5,<4; python_version < '3.13'",
+    "spacy>=3.8.7,<4; python_version == '3.13'",
+    "spacy>=3.8.10,<4; python_version >= '3.14'",
+    "spacy-syllables>=3.0.2,<4",
+    "Requests>=2.32.3,<3",
+    "wn>=0.9.5,<2",
+    "fastexcel>=0.12.0,<1",
 ]
 description = "ELFEN - Efficient Linguistic Feature Extraction for Natural Language Datasets"
-readme = "README_pypi.md"
-requires-python = ">=3.10, <=3.12.11"
+readme = "README_PYPI.md"
+requires-python = ">=3.10,<3.15"
 classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+]
+
+[project.optional-dependencies]
+# Extra backbone: stanza. This pulls in PyTorch.
+stanza = [
+    "stanza>=1.8.2,<2",
+]
+# For spaCy transformer models (e.g. en_core_web_trf). This also pulls in PyTorch.
+transformers = [
+    "spacy-transformers>=1.3.5,<3; python_version < '3.13'",
+    "spacy-transformers>=1.3.9,<3; python_version == '3.13'",
+    "spacy-transformers>=1.4.0,<3; python_version >= '3.14'",
+]
+# Only needed if you interoperate with Arrow data or call fastexcel.to_arrow().
+pyarrow = [
+    "pyarrow>=19.0.0; python_version < '3.14'",
+    "pyarrow>=22.0.0; python_version >= '3.14'",
+]
+# Broadest coverage: every optional feature area.
+all = [
+    "stanza>=1.8.2,<2",
+    "spacy-transformers>=1.3.5,<3; python_version < '3.13'",
+    "spacy-transformers>=1.3.9,<3; python_version == '3.13'",
+    "spacy-transformers>=1.4.0,<3; python_version >= '3.14'",
+    "pyarrow>=19.0.0; python_version < '3.14'",
+    "pyarrow>=22.0.0; python_version >= '3.14'",
 ]
 
 [project.urls]
@@ -48,3 +80,7 @@ dev = [
     "pytest>=9.0.2",
     "twine>=6.2.0",
 ]
+
+[tool.pytest.ini_options]
+python_files = ["test_*.py", "tests_*.py"]
+testpaths = ["tests"]

@@ -1,5 +1,17 @@
 # Changelog
 
+## Version 1.4.0
+### Packaging
+- Split heavy and optional dependencies into extras: `elfen[stanza]`, `elfen[transformers]`, `elfen[pyarrow]`, and `elfen[all]`.
+- The default `pip install elfen` now installs every feature area for the spaCy backbone without PyTorch. The stanza backbone requires `pip install "elfen[stanza]"`.
+- `stanza` is imported lazily, so importing `elfen` and using the spaCy backbone no longer requires the stanza dependency. A clear `ImportError` is raised when `backbone="stanza"` is used without the extra.
+- Added upper bounds to runtime dependencies and expanded `requires-python` to 3.10–3.14 (`>=3.10,<3.15`).
+- Added per-Python-version lower-bound markers for `numpy`, `scipy`, `spacy`, `spacy-transformers`, and `pyarrow`, so releases without wheels for Python 3.13/3.14 are not selected.
+- Added `constraints/py3XX.txt` files for reproducible per-Python-version installs, generated with `scripts/update_constraints.sh`, plus a CI matrix covering Python 3.10–3.14 with the core, `stanza`, and `all` extras.
+- Fixed the case of the `readme` path in `pyproject.toml` (`README_PYPI.md`).
+### Improvements
+- Fixed linting issues.
+
 ## Version 1.3.5
 ### Bugfixes
 - Fixed multilingual schemas (`VAD_SCHEMA_NRC_MULTILINGUAL`, `INTENSITY_SCHEMA_MULTILINGUAL`, `SENTIMENT_NRC_SCHEMA_MULTILINGUAL`) being `None` due to `dict.update()` misuse; switched to `|` merge operator so language keys are properly included.

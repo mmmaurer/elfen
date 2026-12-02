@@ -22,8 +22,8 @@ import polars as pl
 
 from .generic import (
     get_avg,
-    get_n_low,
     get_n_high,
+    get_n_low,
 )
 
 

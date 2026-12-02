@@ -109,31 +109,34 @@ The following functions are implemented in this module:
     - get_n_negative_sentiment:
         Calculates the number of words with negative sentiment.
 """
-import polars as pl
 import warnings
+
+import polars as pl
 
 from .generic import (
     get_avg,
-    get_n_low,
-    get_n_high,
     get_max,
     get_min,
+    get_n_high,
+    get_n_low,
     get_sd,
 )
 from .preprocess import (
     get_lemmas,
 )
-from .resources import (
-    RESOURCE_MAP,
+from .resource_utils.langs import (
     LANGUAGES_NRC,
 )
+from .resource_utils.resource_map import (
+    RESOURCE_MAP,
+)
 from .schemas import (
-    VAD_SCHEMA_NRC,
-    VAD_SCHEMA_NRC_MULTILINGUAL,
     INTENSITY_SCHEMA,
     INTENSITY_SCHEMA_MULTILINGUAL,
     SENTIMENT_NRC_SCHEMA,
     SENTIMENT_NRC_SCHEMA_MULTILINGUAL,
+    VAD_SCHEMA_NRC,
+    VAD_SCHEMA_NRC_MULTILINGUAL,
 )
 from .surface import (
     get_num_tokens,
@@ -243,7 +246,7 @@ def get_avg_valence(data: pl.DataFrame,
     if data.filter(pl.col("avg_valence").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The average valence for these texts is set to null."
+            "The average valence for these texts is set to null."
             "You may want to consider filling nulls with a specific value."
         )
     
@@ -291,7 +294,7 @@ def get_avg_arousal(data: pl.DataFrame,
     if data.filter(pl.col("avg_arousal").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The average arousal for these texts is set to null."
+            "The average arousal for these texts is set to null."
             "You may want to consider filling nulls with a specific value."
         )
     
@@ -340,8 +343,8 @@ def get_avg_dominance(data: pl.DataFrame,
     # raise warning: if no words from the lexicon are found in the text
     if data.filter(pl.col("avg_dominance").is_null()).shape[0] > 0:
         warnings.warn(
-            f"Some texts do not contain any words from the VAD lexicon. "
-            f"The average dominance for these texts is set to null."
+            "Some texts do not contain any words from the VAD lexicon. "
+            "The average dominance for these texts is set to null."
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -660,7 +663,7 @@ def get_max_valence(data: pl.DataFrame,
     if data.filter(pl.col("max_valence").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The maximum valence for these texts is set to None/null. "
+            "The maximum valence for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -710,7 +713,7 @@ def get_min_valence(data: pl.DataFrame,
     if data.filter(pl.col("min_valence").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The minimum valence for these texts is set to None/null. "
+            "The minimum valence for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -760,7 +763,7 @@ def get_sd_valence(data: pl.DataFrame,
     if data.filter(pl.col("sd_valence").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The standard deviation of valence for these texts is set "
+            "The standard deviation of valence for these texts is set "
             "to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
@@ -811,7 +814,7 @@ def get_max_arousal(data: pl.DataFrame,
     if data.filter(pl.col("max_arousal").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The maximum arousal for these texts is set to None/null. "
+            "The maximum arousal for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -860,7 +863,7 @@ def get_min_arousal(data: pl.DataFrame,
     if data.filter(pl.col("min_arousal").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The minimum arousal for these texts is set to None/null. "
+            "The minimum arousal for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -910,7 +913,7 @@ def get_sd_arousal(data: pl.DataFrame,
     if data.filter(pl.col("sd_arousal").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The standard deviation of arousal for these texts is set "
+            "The standard deviation of arousal for these texts is set "
             "to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
@@ -960,7 +963,7 @@ def get_max_dominance(data: pl.DataFrame,
     if data.filter(pl.col("max_dominance").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The maximum dominance for these texts is set to None/null. "
+            "The maximum dominance for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -1009,7 +1012,7 @@ def get_min_dominance(data: pl.DataFrame,
     if data.filter(pl.col("min_dominance").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The minimum dominance for these texts is set to None/null. "
+            "The minimum dominance for these texts is set to None/null. "
             "You may want to consider filling nulls with a specific value."
         )
 
@@ -1059,7 +1062,7 @@ def get_sd_dominance(data: pl.DataFrame,
     if data.filter(pl.col("sd_dominance").is_null()).shape[0] > 0:
         warnings.warn(
             "Some texts do not contain any words from the VAD lexicon. "
-            f"The standard deviation of dominance for these texts is set "
+            "The standard deviation of dominance for these texts is set "
             "to None/null. "
             "You may want to consider filling nulls with a specific value."
         )

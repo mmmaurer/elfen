@@ -76,7 +76,7 @@ The expected format is a [polars](https://pola.rs/) dataframe with a column cont
 2. The output data section should link to a small example output file in the same repository that can be re-created (as far as the method is non-random) from the input data (as described in the section "How to Use").
 -->
 
-The input is a polars dataframe with a column containing text instances in the column "text", with two additional columns "subject" and "condition" for metadata:
+The input is a polars dataframe with a column containing text instances in the column "text". This dataframe can have arbitrary additional columns for metadata. For example, the following dataframe contains two text instances and two additional metadata columns ("subject" and "condition"):
 
 ```
 > print(df)
@@ -95,6 +95,8 @@ shape: (2, 3)
 Running the extraction of a single feature, for example ``n_tokens`` using the ``Extractor`` will yield the original dataframe with a column containing the extracted feature:
 
 ```
+> extractor = Extractor(df)
+> extractor.extract("n_tokens")
 > print(extractor.data)
 
 shape: (2, 4)
@@ -122,7 +124,7 @@ extractor.write_csv("path/to/csv/")
 2. If the method requires a GPU, the hardware requirements section must list the minimal GPU requirements (especially VRAM).
 -->
 
-Elfen is compatible with Python versions ≥ 3.10 and ≤ 3.12.11, on any supported hardware.
+Elfen is compatible with Python versions ≥ 3.10 and < 3.15 (3.10–3.14), on any supported hardware.
 
 ## Environment Setup
 <!--
@@ -132,10 +134,25 @@ Elfen is compatible with Python versions ≥ 3.10 and ≤ 3.12.11, on any suppor
 
 Dependencies are defined in `pyproject.toml`.
 
-To install the package along with the necessary dependencies, run
+To install the package along with the core dependencies, run
 
 ```bash
 python -m pip install elfen
+```
+
+This includes every feature area for the spaCy backbone and does not install PyTorch. Optional extras are available:
+
+```bash
+python -m pip install "elfen[stanza]"        # stanza backbone (installs PyTorch)
+python -m pip install "elfen[transformers]"  # spaCy transformer models (installs PyTorch)
+python -m pip install "elfen[pyarrow]"       # Arrow interoperability
+python -m pip install "elfen[all]"           # broadest coverage
+```
+
+For reproducible installations, use the per-Python-version constraints in [`constraints/`](constraints/):
+
+```bash
+python -m pip install "elfen[all]" -c constraints/py311.txt
 ```
 
 If you want to use the spacy backbone, you will need to download the respective model, e.g. "en_core_web_sm":

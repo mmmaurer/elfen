@@ -89,16 +89,16 @@ def get_pos_variability(data: pl.DataFrame,
     
     if backbone == 'spacy':
         data = data.with_columns(
-            (pl.col("nlp").map_elements(lambda x: len(set(
-                [token.pos_ for token in x])),
+            (pl.col("nlp").map_elements(lambda x: len({
+                token.pos_ for token in x}),
                 return_dtype=pl.UInt16) / 
             pl.col("n_tokens")).alias("pos_variability"),
         )
     elif backbone == 'stanza':
         data = data.with_columns(
-            (pl.col("nlp").map_elements(lambda x: len(set(
-                [token.upos for sent in x.sentences for token
-                 in sent.words])),
+            (pl.col("nlp").map_elements(lambda x: len({
+                token.upos for sent in x.sentences for token
+                 in sent.words}),
                 return_dtype=pl.UInt16) / 
             pl.col("n_tokens")).alias("pos_variability"),
         )

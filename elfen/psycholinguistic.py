@@ -66,26 +66,23 @@ The psycholinguistic features implemented in this module are:
     - Maximum sensorimotor score
     - Standard deviation of sensorimotor scores
 """
-import polars as pl
 import warnings
 
-from .resource_utils.psycholinguistics import (
-    SENSORIMOTOR_VARS
-)
+import polars as pl
 
 from .generic import (
     get_avg,
-    get_n_low,
-    get_n_high,
-    get_n_controversial,
     get_max,
     get_min,
+    get_n_controversial,
+    get_n_high,
+    get_n_low,
     get_sd,
 )
 from .preprocess import (
     get_lemmas,
 )
-
+from .resource_utils.psycholinguistics import SENSORIMOTOR_VARS
 
 # ---------------------------------------------------- #
 #            Abstractness/Concreteness                 #

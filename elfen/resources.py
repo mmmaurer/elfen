@@ -5,11 +5,11 @@ If you are using the resources for research, please cite the original
 authors.
 """
 import os
-import requests
 import warnings
 import zipfile
 
-from .resource_utils.langs import LANGUAGES_NRC
+import requests
+
 from .resource_utils.resource_map import RESOURCE_MAP
 
 PROJECT_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -17,7 +17,7 @@ PROJECT_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 def download_lexicon(link: str,
                      path: str,
-                     filename: str = None
+                     filename: str | None = None
                      ) -> None:
     """
     Download a lexicon from a link and save it to a path.

@@ -4,7 +4,6 @@ class in the ELFEN package and is used to extract features from text data.
 """
 import os
 import re
-from typing import Union
 import warnings
 
 import polars as pl
@@ -12,49 +11,47 @@ import polars as pl
 from .configs.extractor_config import (
     CONFIG_ALL,
 )
+from .emotion import (
+    load_intensity_lexicon,
+    load_sentiment_nrc_lexicon,
+    load_vad_lexicon,
+)
+from .features import (
+    FEATURE_AREA_MAP,
+    FEATURE_LEXICON_MAP,
+    FUNCTION_MAP,
+)
 from .preprocess import (
     preprocess_data,
 )
-from .features import (
-    FUNCTION_MAP,
-    FEATURE_AREA_MAP,
-    FEATURE_LEXICON_MAP,
-)
-from .emotion import (
-    load_sentiment_nrc_lexicon,
-    load_intensity_lexicon,
-    load_vad_lexicon,
-)
 from .psycholinguistic import (
-    load_concreteness_norms,
     load_aoa_norms,
-    load_prevalence_norms,
-    load_socialness_norms,
-    load_sensorimotor_norms,
+    load_concreteness_norms,
     load_iconicity_norms,
+    load_prevalence_norms,
+    load_sensorimotor_norms,
+    load_socialness_norms,
+)
+from .ratios import (
+    get_feature_sentence_ratio,
+    get_feature_token_ratio,
+    get_feature_type_ratio,
 )
 from .resources import (
     RESOURCE_MAP,
     get_resource,
 )
-from .ratios import (
-    get_feature_token_ratio,
-    get_feature_type_ratio,
-    get_feature_sentence_ratio,
-)
 from .semantic import (
     load_hedges,
 )
-
 from .surface import (
     get_global_lemma_frequencies,
     get_global_token_frequencies,
     get_raw_sequence_length,
 )
-
 from .util import (
-    rescale_column,
     normalize_column,
+    rescale_column,
 )
 
 
@@ -79,7 +76,7 @@ class Extractor:
     """
     def __init__(self, 
                  data: pl.DataFrame,
-                 config: dict[str, str] = None,
+                 config: dict[str, str] | None = None,
                  **kwargs,
                  ) -> None:
         self.data = data
@@ -200,7 +197,7 @@ class Extractor:
             **kwargs)
 
     def extract_feature_group(self,
-                              feature_group: Union[str, list[str]],
+                              feature_group: str | list[str],
                               feature_area_map: dict[str, str] = \
                                 FEATURE_AREA_MAP
                              ) -> None:
@@ -300,7 +297,7 @@ class Extractor:
         return lexicon
     
     def token_normalize(self,
-                        features: Union[list[str], str] = "all",
+                        features: list[str] | str = "all",
                         **kwargs,
                         ) -> None:
         """
@@ -345,7 +342,7 @@ class Extractor:
                 )
 
     def ratio_normalize(self,
-                        features: Union[list[str], str] = "all",
+                        features: list[str] | str = "all",
                         ratio: str = "type",
                         **kwargs,
                         ) -> None:
@@ -391,7 +388,7 @@ class Extractor:
                                       backbone=self.config["backbone"])
 
     def normalize(self,
-                  features: Union[list[str], str] = "all",
+                  features: list[str] | str = "all",
                   **kwargs,
                   ) -> None:
         """
@@ -422,7 +419,7 @@ class Extractor:
                                              column=features)
         
     def rescale(self,
-                features: Union[list[str], str] = "all",
+                features: list[str] | str = "all",
                 minimum: float = 0,
                 maximum: float = 1,
                 **kwargs,
@@ -485,7 +482,7 @@ class Extractor:
                 The lexicon to use for feature extraction.
         """
         if feature in feature_lexicon_map:
-            if language in feature_lexicon_map[feature].keys():
+            if language in feature_lexicon_map[feature]:
                 if feature_lexicon_map[feature][language] in  \
                     RESOURCE_MAP and "multilingual_filepath" not in \
                     RESOURCE_MAP[
@@ -553,7 +550,7 @@ class Extractor:
             self.remove_constant_cols()
     
     def extract(self,
-                features: Union[str|list[str]],
+                features: str|list[str],
                 **kwargs,
                 ):
         """

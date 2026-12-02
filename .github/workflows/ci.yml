@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    name: py${{ matrix.python }} / ${{ matrix.extras || 'core' }} / ${{ matrix.resolution }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        extras: ["", "stanza", "all"]
+        resolution: ["highest"]
+        include:
+          - python: "3.10"
+            extras: ""
+            resolution: "lowest-direct"
+          - python: "3.10"
+            extras: "all"
+            resolution: "lowest-direct"
+          - python: "3.14"
+            extras: ""
+            resolution: "lowest-direct"
+          - python: "3.14"
+            extras: "all"
+            resolution: "lowest-direct"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install package
+        run: |
+          if [ -n "${{ matrix.extras }}" ]; then
+            TARGET=".[${{ matrix.extras }}]"
+          else
+            TARGET="."
+          fi
+          if [ "${{ matrix.resolution }}" = "lowest-direct" ]; then
+            ONLY_BINARY="--only-binary :all:"
+          else
+            ONLY_BINARY=""
+          fi
+          uv venv --python "${{ matrix.python }}"
+          uv pip install --resolution "${{ matrix.resolution }}" ${ONLY_BINARY} -e "${TARGET}" pytest
+
+      - name: Install spaCy models
+        run: |
+          uv run --no-sync python -m spacy download en_core_web_sm
+          uv run --no-sync python -m spacy download de_core_news_sm
+
+      - name: Download WordNet data
+        run: |
+          uv run --no-sync python -m wn download omw:1.4
+          uv run --no-sync python -m wn download odenet:1.4
+
+      - name: Verify the core install does not include torch
+        if: matrix.extras == ''
+        run: |
+          if uv pip list | grep -Eq '^torch[[:space:]]'; then
+            echo "torch must not be installed in the core environment"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: uv run --no-sync pytest -q --ignore=tests/resources/test_download.py
+
+  resource-downloads:
+    name: resource downloads
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install package
+        run: |
+          uv venv --python "3.12"
+          uv pip install -e ".[all]" pytest
+      - name: Run resource download tests
+        run: uv run --no-sync pytest -q tests/resources/test_download.py
+
+  constraints-install:
+    name: constraints py${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install with the per-Python constraints
+        run: |
+          PY="${{ matrix.python }}"
+          uv venv --python "${PY}"
+          uv pip install -c "constraints/py${PY//./}.txt" -e ".[all]" pytest
+      - name: Verify the installed package
+        run: |
+          uv run --no-sync python -c "
+          import importlib.metadata
+          import elfen
+          print('elfen', importlib.metadata.version('elfen'))
+          "
+
+  constraints:
+    name: constraints are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Regenerate constraints
+        run: bash scripts/update_constraints.sh
+      - name: Fail on drift
+        run: git diff --exit-code -- constraints/

@@ -61,30 +61,31 @@ The lexical richness metrics implemented in this module are:
 - Simpson's D
 - Herdan's Vm
 """
-from collections import Counter
 import warnings
+from collections import Counter
 
 import numpy as np
 import polars as pl
 from scipy.stats import hypergeom
 
-from .surface import (
-    get_num_tokens,
-    get_num_types,
-    get_token_freqs,
-    get_global_token_frequencies,
-    get_global_lemma_frequencies,
-    get_num_lemmas
-)
 from .pos import (
     get_num_lexical_tokens,
 )
 from .preprocess import (
     get_tokens,
 )
+from .surface import (
+    get_global_lemma_frequencies,
+    get_global_token_frequencies,
+    get_num_lemmas,
+    get_num_tokens,
+    get_num_types,
+    get_token_freqs,
+)
 from .util import (
     zero_token_warning_nan,
 )
+
 
 def get_lemma_token_ratio(data: pl.DataFrame,
                           backbone: str = 'spacy',
@@ -918,7 +919,7 @@ def get_mattr(data: pl.DataFrame,
         """
         n_types = []
         n_tokens = []
-        for i in range(0, len(tokens)):
+        for i in range(len(tokens)):
             window = tokens[i:i+window_size]
             n_types.append(len(set(window)))
             n_tokens.append(len(window))

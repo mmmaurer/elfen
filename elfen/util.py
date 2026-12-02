@@ -2,7 +2,9 @@
 This module contains utility functions for working with Polars DataFrames.
 """
 import warnings
+
 import polars as pl
+
 
 def rescale_column(data: pl.DataFrame,
                    column: str,

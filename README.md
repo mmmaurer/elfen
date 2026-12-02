@@ -15,6 +15,21 @@ Install this package using the current PyPI version
 python -m pip install elfen
 ```
 
+The default installation includes all feature areas for the spaCy backbone and
+does not install PyTorch. Optional extras are available:
+```bash
+python -m pip install "elfen[stanza]"        # stanza backbone (installs PyTorch)
+python -m pip install "elfen[transformers]"  # spaCy transformer models (also installs PyTorch)
+python -m pip install "elfen[pyarrow]"       # Arrow interoperability
+python -m pip install "elfen[all]"           # broadest coverage
+```
+
+For reproducible installs, use the per-Python-version constraint files in
+[`constraints/`](constraints/), for example:
+```bash
+python -m pip install "elfen[all]" -c constraints/py311.txt
+```
+
 Install this package from source 
 ```bash
 python -m pip install git+https://github.com/mmmaurer/elfen.git

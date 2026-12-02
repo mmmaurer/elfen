@@ -1,0 +1,3 @@
+include constraints/*.txt
+include constraints/README.md
+include scripts/update_constraints.sh

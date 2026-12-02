@@ -4,6 +4,30 @@ This Python package provides efficient linguistic feature extraction for text da
 
 For further information, check the [GitHub repository](https://github.com/mmmaurer/elfen) and the [documentation](https://elfen.readthedocs.io)
 
+## Installation
+
+The default installation includes all feature areas for the spaCy backbone and does not install PyTorch:
+
+```bash
+python -m pip install elfen
+```
+
+Optional extras are available for the heavier backbones and interoperability:
+
+```bash
+python -m pip install "elfen[stanza]"        # stanza backbone (installs PyTorch)
+python -m pip install "elfen[transformers]"  # spaCy transformer models (installs PyTorch)
+python -m pip install "elfen[pyarrow]"       # Arrow interoperability
+python -m pip install "elfen[all]"           # broadest coverage
+```
+
+For reproducible installs, use the per-Python-version constraint files from the [constraints directory](https://github.com/mmmaurer/elfen/tree/main/constraints), for example:
+
+```bash
+curl -O https://raw.githubusercontent.com/mmmaurer/elfen/main/constraints/py311.txt
+python -m pip install "elfen[all]" -c py311.txt
+```
+
 ## Using spacy models
 
 If you want to use the spacy backbone, you will need to download the respective model, e.g. "en_core_web_sm":

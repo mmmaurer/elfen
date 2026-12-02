@@ -128,9 +128,7 @@ def get_hedges_ratio(data: pl.DataFrame,
 def get_synsets(data: pl.DataFrame,
                 backbone: str = 'spacy',
                 language: str = 'en',
-                pos_tags: list[str] = [
-                    'NOUN', 'VERB', 'ADJ', 'ADV'
-                    ],
+                pos_tags: list[str] | None = None,
                 **kwargs: dict[str, str],
                 ) -> pl.DataFrame:
     """
@@ -151,10 +149,13 @@ def get_synsets(data: pl.DataFrame,
             Polars DataFrame with the numbers of synsets per text.
             The columns are named 'synsets' and 'synsets_{pos}'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     # Check whether wn is available for the given language
     try:
         wn.synsets('dog', lang=language)
-    except Exception as e:
+    except wn.Error as e:
         raise ValueError(f"WordNet not found for '{language}'. "
                          "Please download the appropriate WordNet.\n"
                          "Check download instructions at "
@@ -219,9 +220,7 @@ def get_synsets(data: pl.DataFrame,
 def get_avg_num_synsets(data: pl.DataFrame,
                         backbone: str = 'spacy',
                         language: str = 'en',
-                        pos_tags: list[str] = [
-                            'NOUN', 'VERB', 'ADJ', 'ADV'
-                            ],
+                        pos_tags: list[str] | None = None,
                         **kwargs: dict[str, str],
                         ) -> pl.DataFrame:
     """
@@ -243,6 +242,9 @@ def get_avg_num_synsets(data: pl.DataFrame,
             Polars DataFrame with the average number of synsets.
             The column is named 'avg_n_synsets'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     if 'n_tokens' not in data.columns:
         data = get_num_tokens(data, backbone=backbone)
     if 'synsets' not in data.columns:
@@ -259,9 +261,7 @@ def get_avg_num_synsets(data: pl.DataFrame,
 def get_avg_num_synsets_per_pos(data: pl.DataFrame,
                                 backbone: str = 'spacy',
                                 language: str = 'en',
-                                pos_tags: list[str] = [
-                                    'NOUN', 'VERB', 'ADJ', 'ADV'
-                                    ],
+                                pos_tags: list[str] | None = None,
                                 nan_value: float = 0,
                                 **kwargs: dict[str, str],
                                 ) -> pl.DataFrame:
@@ -284,18 +284,15 @@ def get_avg_num_synsets_per_pos(data: pl.DataFrame,
             Polars DataFrame with the average number of synsets per POS.
             The columns are named 'avg_n_synsets_{pos}'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     if "synsets" not in data.columns:  # ensures all synsets are calculated
         data = get_synsets(data, backbone=backbone,
                            language=language,
                            pos_tags=pos_tags)
     for pos_tag in pos_tags:
-        if backbone == 'spacy':
-            data = data.with_columns(
-                pl.col("synsets_" + pos_tag.lower()).list.mean(). \
-                fill_nan(nan_value).fill_null(nan_value). \
-                    alias(f"avg_n_synsets_{pos_tag.lower()}")
-            )
-        elif backbone == 'stanza':
+        if backbone == 'spacy' or backbone == 'stanza':
             data = data.with_columns(
                 pl.col("synsets_" + pos_tag.lower()).list.mean(). \
                 fill_nan(nan_value).fill_null(nan_value). \
@@ -310,9 +307,7 @@ def get_avg_num_synsets_per_pos(data: pl.DataFrame,
 def get_num_low_synsets(data: pl.DataFrame,
                         backbone: str = 'spacy',
                         language: str = 'en',
-                        pos_tags: list[str] = [
-                            'NOUN', 'VERB', 'ADJ', 'ADV'
-                            ],
+                        pos_tags: list[str] | None = None,
                         threshold: int = 2,
                         **kwargs: dict[str, str],
                         ) -> pl.DataFrame:
@@ -335,6 +330,9 @@ def get_num_low_synsets(data: pl.DataFrame,
             Polars DataFrame with the number of low synsets.
             The column is named 'n_low_synsets'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     if "synsets" not in data.columns:
         data = get_synsets(data, backbone=backbone,
                            language=language,
@@ -355,9 +353,7 @@ def get_num_low_synsets(data: pl.DataFrame,
 def get_num_high_synsets(data: pl.DataFrame,
                          backbone: str = 'spacy',
                          language: str = 'en',
-                         pos_tags: list[str] = [
-                             'NOUN', 'VERB', 'ADJ', 'ADV'
-                             ],
+                         pos_tags: list[str] | None = None,
                         threshold: int = 5,
                         **kwargs: dict[str, str],
                         ) -> pl.DataFrame:
@@ -380,6 +376,9 @@ def get_num_high_synsets(data: pl.DataFrame,
             Polars DataFrame with the number of high synsets.
             The column is named 'n_high_synsets'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     if "synsets" not in data.columns:
         data = get_synsets(data, backbone=backbone,
                            language=language,
@@ -399,9 +398,7 @@ def get_num_high_synsets(data: pl.DataFrame,
 def get_low_synsets_per_pos(data: pl.DataFrame,
                             backbone: str = 'spacy',
                             language: str = 'en',
-                            pos_tags: list[str] = [
-                                'NOUN', 'VERB', 'ADJ', 'ADV'
-                                ],
+                            pos_tags: list[str] | None = None,
                             threshold: int = 2,
                             **kwargs: dict[str, str],
                             ) -> pl.DataFrame:
@@ -425,6 +422,9 @@ def get_low_synsets_per_pos(data: pl.DataFrame,
             Polars DataFrame with the number of low synsets per POS.
             The columns are named 'n_low_synsets_{pos}'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     for pos_tag in pos_tags:
         if "synsets_" + pos_tag.lower() not in data.columns:
             data = get_synsets(data, backbone=backbone,
@@ -442,9 +442,7 @@ def get_low_synsets_per_pos(data: pl.DataFrame,
 def get_high_synsets_per_pos(data: pl.DataFrame,
                              backbone: str = 'spacy',
                              language: str = 'en',
-                             pos_tags: list[str] = [
-                                 'NOUN', 'VERB', 'ADJ', 'ADV'
-                                 ],
+                             pos_tags: list[str] | None = None,
                              threshold: int = 5,
                              **kwargs: dict[str, str],
                              ) -> pl.DataFrame:
@@ -468,6 +466,9 @@ def get_high_synsets_per_pos(data: pl.DataFrame,
             Polars DataFrame with the number of high synsets per POS.
             The columns are named 'n_high_synsets_{pos}'.
     """
+    if pos_tags is None:
+        pos_tags = ['NOUN', 'VERB', 'ADJ', 'ADV']
+
     for pos_tag in pos_tags:
         if "synsets_" + pos_tag.lower() not in data.columns:
             data = get_synsets(data, backbone=backbone,

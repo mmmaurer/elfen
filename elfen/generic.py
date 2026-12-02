@@ -8,6 +8,7 @@ import polars as pl
 
 from .preprocess import get_lemmas
 
+
 def get_avg(data: pl.DataFrame,
             lexicon: pl.DataFrame,
             lexicon_word_col: str,
@@ -379,7 +380,7 @@ def _aggregate_and_rejoin(
         exploded: pl.DataFrame,
         agg_expr: pl.Expr,
         new_col_name: str,
-        fill: float | int | None = None
+        fill: float | None = None
 ) -> pl.DataFrame:
     """
     Helper function to aggregate exploded data and rejoin with original DataFrame.

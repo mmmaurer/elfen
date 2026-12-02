@@ -15,6 +15,7 @@ import bz2
 import numpy as np
 import polars as pl
 
+
 def get_compressibility(data: pl.DataFrame,
                         text_column: str = 'text',
                         **kwargs: dict[str, str],

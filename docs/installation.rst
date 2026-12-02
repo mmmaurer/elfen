@@ -4,13 +4,41 @@ Installation
 Package installation
 --------------------
 
-To install the current release of the package, you can use ``pip``
+The default installation contains every feature area for the spaCy backbone
+and does not install PyTorch. To install the current release of the package,
+you can use ``pip``:
 
 .. code-block:: bash
 
     python -m pip install elfen
 
-Alternatively, you can install the package from source:
+Heavy or optional dependencies are available as extras:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Extra
+     - Command
+     - Adds
+   * - ``stanza``
+     - ``pip install "elfen[stanza]"``
+     - The stanza backbone (installs PyTorch).
+   * - ``transformers``
+     - ``pip install "elfen[transformers]"``
+     - spaCy transformer pipelines such as ``en_core_web_trf`` (installs PyTorch).
+   * - ``pyarrow``
+     - ``pip install "elfen[pyarrow]"``
+     - Arrow interoperability (for example ``fastexcel.to_arrow()``).
+   * - ``all``
+     - ``pip install "elfen[all]"``
+     - All of the above; broadest coverage.
+
+The default configuration, ``CONFIG_ALL``, uses the spaCy backbone and does
+not require any optional extra. If you select ``backbone="stanza"`` without
+installing the ``stanza`` extra, ELFEN raises an ``ImportError`` with the
+installation command.
+
+You can also install the package from source:
 
 .. code-block:: bash
 
@@ -22,8 +50,27 @@ To install an editable version of the package, you can use the following command
 
     python -m pip install -e git+https://github.com/mmmaurer/elfen.git
 
+Per-Python-version constraints
+------------------------------
 
-All of these options will install the package and all its dependencies.
+The repository contains tested constraint sets for every supported Python
+minor version (3.10 to 3.14) in the ``constraints/`` directory. Use them when
+you need a reproducible environment or when you want to prevent the resolver
+from picking a newer, untested transitive dependency:
+
+.. code-block:: bash
+
+    curl -O https://raw.githubusercontent.com/mmmaurer/elfen/main/constraints/py311.txt
+    python -m pip install "elfen[all]" -c py311.txt
+
+Replace ``py311.txt`` with the file matching your Python version. The
+constraints are generated from the same extras and are checked in CI, so each
+file is known to resolve for its Python version.
+
+The package metadata also raises the lower bounds for ``numpy``, ``scipy``,
+``spacy``, ``spacy-transformers``, and ``pyarrow`` on Python 3.13 and 3.14,
+where the oldest releases do not provide wheels. The constraint files reflect
+the full tested resolution for each Python version.
 
 Additional resources and models
 -----------------------------------

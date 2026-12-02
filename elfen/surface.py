@@ -26,6 +26,7 @@ from collections import Counter
 
 import polars as pl
 
+
 def get_raw_sequence_length(data: pl.DataFrame,
                             text_column: str = 'text',
                             **kwargs: dict[str, str],
@@ -315,7 +316,7 @@ def get_num_types(data: pl.DataFrame,
         data = data.with_columns(
             pl.col("nlp"). \
                 map_elements(lambda x: len(
-                    set([token.text for token in x])),
+                    {token.text for token in x}),
                              return_dtype=pl.UInt16
                              ).alias("n_types"),
         )
@@ -323,8 +324,8 @@ def get_num_types(data: pl.DataFrame,
         data = data.with_columns(
             pl.col("nlp"). \
                 map_elements(lambda x: len(
-                    set([token.text for sent
-                         in x.sentences for token in sent.tokens])),
+                    {token.text for sent
+                         in x.sentences for token in sent.tokens}),
                          return_dtype=pl.UInt16
                          ).alias("n_types"),
         )
@@ -400,16 +401,16 @@ def get_num_lemmas(data: pl.DataFrame,
     """
     if backbone == 'spacy':
         data = data.with_columns(
-            pl.col("nlp").map_elements(lambda x: len(set(
-                [token.lemma_ for token in x])),
+            pl.col("nlp").map_elements(lambda x: len({
+                token.lemma_ for token in x}),
                 return_dtype=pl.UInt16
                 ).alias("n_lemmas"),
         )
     elif backbone == 'stanza':
         data = data.with_columns(
-            pl.col("nlp").map_elements(lambda x: len(set(
-                [token.lemma for sent in x.sentences for token
-                 in sent.words])),
+            pl.col("nlp").map_elements(lambda x: len({
+                token.lemma for sent in x.sentences for token
+                 in sent.words}),
                 return_dtype=pl.UInt16
                 ).alias("n_lemmas"),
         )

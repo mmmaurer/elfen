@@ -291,6 +291,12 @@ By default, the Extractor class uses the spaCy backbone and the `en_core_web_sm`
 
     print(extractor.data.head())
 
+.. note::
+
+    Transformer-based spaCy models such as ``de_dep_news_trf`` require the
+    ``transformers`` extra: ``pip install "elfen[transformers]"``. Likewise,
+    selecting ``backbone="stanza"`` requires ``pip install "elfen[stanza]"``.
+
 Extracting features using a custom configuration
 ------------------------------------------------
 
