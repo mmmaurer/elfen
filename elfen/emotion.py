@@ -119,6 +119,7 @@ from .generic import (
     get_min,
     get_n_high,
     get_n_low,
+    get_rating_per_word,
     get_sd,
 )
 from .preprocess import (
@@ -203,6 +204,132 @@ def load_vad_lexicon(path: str = VAD_NRC_PATH,
              "Dominance": "dominance"}
         )
     return vad_lexicon
+
+def get_valence(data: pl.DataFrame,
+                lexicon: pl.DataFrame,
+                backbone: str = "spacy",
+                language: str = "en",
+                **kwargs: dict[str, str],
+                ) -> pl.DataFrame:
+    """
+    Calculates the valence of the text. Only takes into account
+    words in the text that are present in the VAD lexicon.
+
+    The valence of the text is calculated as the mean of the valence
+    values of the words in the text.
+
+    Args:
+        data (pl.DataFrame):
+            The preprocessed input data. Contains the "nlp" column
+            produced by the NLP backbone.
+        lexicon (pl.DataFrame): The VAD lexicon.
+        backbone (str): The NLP backbone to use.
+        language (str): The language of the text.
+
+    Returns:
+        data (pl.DataFrame):
+            The input data with the valence columns,
+            named "valence".
+    """
+    if language != "en":
+        word_column = LANGUAGES_NRC[language]
+    else:
+        word_column = "word"
+
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col=word_column,
+                               lexicon_rating_col="valence",
+                               new_col_name="valence",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
+
+def get_arousal(data: pl.DataFrame,
+                lexicon: pl.DataFrame,
+                backbone: str = "spacy",
+                language: str = "en",
+                **kwargs: dict[str, str],
+                ) -> pl.DataFrame:
+    """
+    Calculates the arousal of the text. Only takes into account
+    words in the text that are present in the VAD lexicon.
+
+    The arousal of the text is calculated as the mean of the arousal
+    values of the words in the text.
+
+    Args:
+        data (pl.DataFrame):
+            The preprocessed input data. Contains the "nlp" column
+            produced by the NLP backbone.
+        lexicon (pl.DataFrame): The VAD lexicon.
+        backbone (str): The NLP backbone to use.
+        language (str): The language of the text.
+
+    Returns:
+        data (pl.DataFrame):
+            The input data with the arousal columns,
+            named "arousal".
+    """
+    if language != "en":
+        word_column = LANGUAGES_NRC[language]
+    else:
+        word_column = "word"
+
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col=word_column,
+                               lexicon_rating_col="arousal",
+                               new_col_name="arousal",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
+
+def get_dominance(data: pl.DataFrame,
+                  lexicon: pl.DataFrame,
+                  backbone: str = "spacy",
+                  language: str = "en",
+                  **kwargs: dict[str, str],
+                  ) -> pl.DataFrame:
+    """
+    Calculates the dominance of the text. Only takes into account
+    words in the text that are present in the VAD lexicon.
+
+    The dominance of the text is calculated as the mean of the dominance
+    values of the words in the text.
+
+    Args:
+        data (pl.DataFrame):
+            The preprocessed input data. Contains the "nlp" column
+            produced by the NLP backbone.
+        lexicon (pl.DataFrame): The VAD lexicon.
+        backbone (str): The NLP backbone to use.
+        language (str): The language of the text.
+
+    Returns:
+        data (pl.DataFrame):
+            The input data with the dominance columns,
+            named "dominance".
+    """
+    if language != "en":
+        word_column = LANGUAGES_NRC[language]
+    else:
+        word_column = "word"
+
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col=word_column,
+                               lexicon_rating_col="dominance",
+                               new_col_name="dominance",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
 
 def get_avg_valence(data: pl.DataFrame,
                     lexicon: pl.DataFrame,
@@ -1132,6 +1259,53 @@ def filter_intensity_lexicon(lexicon: pl.DataFrame,
     )
     
     return filtered_intensity_lexicon
+
+def get_emotion_intensity(data: pl.DataFrame,
+                          lexicon: pl.DataFrame,
+                          backbone: str = "spacy",
+                          emotions: list = EMOTIONS,
+                          language: str = "en",
+                          **kwargs: dict[str, str],
+                          ) -> pl.DataFrame:
+    """
+    Calculates the emotion intensity of each word in the text. Only takes
+    into account words in the text that are present in the emotion intensity lexicon.
+
+    Args:
+        data (pl.DataFrame):
+            The preprocessed input data. Contains the
+            "nlp" column produced by the NLP backbone.
+        lexicon (pl.DataFrame): The emotion intensity lexicon.
+        backbone (str): The NLP backbone to use.
+        emotions (list): The list of emotions to consider.
+                       Defaults to the Plutchik emotions.
+        language (str): The language of the text. Defaults to "en".
+
+    Returns:
+        data (pl.DataFrame):
+            The input data with the emotion intensity columns.
+    """
+    if "lemmas" not in data.columns:
+        data = get_lemmas(data, backbone=backbone)
+
+    if language != "en":
+        word_column = LANGUAGES_NRC[language]
+    else:
+        word_column = "word"
+
+    for emotion in emotions:
+        filtered_lexicon = lexicon.filter(pl.col("emotion") == emotion)
+
+        data = get_rating_per_word(data=data,
+                                   lexicon=filtered_lexicon,
+                                   lexicon_word_col=word_column,
+                                   lexicon_rating_col="emotion_intensity",
+                                   new_col_name=f"intensity_{emotion}",
+                                   backbone=backbone,
+                                   **kwargs
+                                   )
+
+    return data
 
 def get_avg_emotion_intensity(data: pl.DataFrame,
                               lexicon: pl.DataFrame,

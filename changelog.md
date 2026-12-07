@@ -1,7 +1,11 @@
 # Changelog
 
 ## Version 1.4.0
-### Packaging
+### New Features
+- `elfen` now supports token-/lemma-level feature extraction for all psycholinguistic and emotion features. The feature 'concreteness', for example, extracts a list of concreteness ratings for each token in the text, while `avg_concreteness` extracts the average concreteness rating across all tokens. The new features are:
+    - `valence`, `arousal`, `dominance`, `intensity`, `sentiment` (emotion features)
+    - `concreteness`, `aoa`, `prevalence`, `socialness`, `iconicity`, `sensorimotor` (psycholinguistic norms)
+### Packaging Improvements
 - Split heavy and optional dependencies into extras: `elfen[stanza]`, `elfen[transformers]`, `elfen[pyarrow]`, and `elfen[all]`.
 - The default `pip install elfen` now installs every feature area for the spaCy backbone without PyTorch. The stanza backbone requires `pip install "elfen[stanza]"`.
 - `stanza` is imported lazily, so importing `elfen` and using the spaCy backbone no longer requires the stanza dependency. A clear `ImportError` is raised when `backbone="stanza"` is used without the extra.
@@ -9,7 +13,7 @@
 - Added per-Python-version lower-bound markers for `numpy`, `scipy`, `spacy`, `spacy-transformers`, and `pyarrow`, so releases without wheels for Python 3.13/3.14 are not selected.
 - Added `constraints/py3XX.txt` files for reproducible per-Python-version installs, generated with `scripts/update_constraints.sh`, plus a CI matrix covering Python 3.10–3.14 with the core, `stanza`, and `all` extras.
 - Fixed the case of the `readme` path in `pyproject.toml` (`README_PYPI.md`).
-### Improvements
+### Quality Improvements
 - Fixed linting issues.
 
 ## Version 1.3.5
