@@ -332,6 +332,55 @@ def get_sd(data: pl.DataFrame,
         fill=None # If no words are found, leave as null
     )
 
+def get_rating_per_word(data: pl.DataFrame,
+                     lexicon: pl.DataFrame,
+                     lexicon_word_col: str,
+                     lexicon_rating_col: str,
+                     new_col_name: str,
+                     measurement_level: str="lemma",
+                     backbone: str = "spacy",
+                     **kwargs: dict[str, str]
+                     ) -> pl.DataFrame:
+    """
+    Generic function to get ratings per word (lemma or token) in the 
+    text data.
+
+    Args:
+        data (pl.DataFrame):
+            Input DataFrame containing text data.
+        lexicon (pl.DataFrame):
+            Lexicon DataFrame with word ratings.
+        lexicon_word_col (str):
+            Column name in lexicon for words.
+        lexicon_rating_col (str):
+            Column name in lexicon for ratings.
+        new_col_name (str):
+            Name for the new column to store ratings per word.
+        measurement_level (str, optional):
+            Level of measurement for the ratings. Can be "lemma" or 
+            "token".
+        backbone (str, optional):
+            NLP backbone to use. Defaults to "spacy".
+        
+    Returns:
+        pl.DataFrame:
+            DataFrame with new column for ratings per word.
+            Named as specified by `new_col_name`.
+    """
+    exploded = _explode_and_join(data,
+                                 lexicon,
+                                 lexicon_word_col,
+                                 lexicon_rating_col,
+                                 backbone=backbone)
+    
+    return _aggregate_and_rejoin(
+        data,
+        exploded,
+        pl.col(lexicon_rating_col),
+        new_col_name,
+        fill=None # If no words are found, leave as null
+    )
+
 def _explode_and_join(data: pl.DataFrame,
                      lexicon: pl.DataFrame,
                      lexicon_word_col: str,
@@ -357,9 +406,9 @@ def _explode_and_join(data: pl.DataFrame,
         pl.DataFrame:
             DataFrame with exploded lemmas and joined ratings.
     """
-    
     if "lemmas" not in data.columns:
         data = get_lemmas(data, backbone=backbone)
+    # TODO: Include "tokens" as an option for measurement_level in the future
 
     return (
         data

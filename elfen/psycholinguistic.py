@@ -78,6 +78,7 @@ from .generic import (
     get_n_high,
     get_n_low,
     get_sd,
+    get_rating_per_word
 )
 from .preprocess import (
     get_lemmas,
@@ -182,6 +183,42 @@ def filter_concreteness_norms(concreness_norms: pl.DataFrame,
     filtered_concreteness_norms = concreness_norms.filter(
         pl.col("Word").is_in(words))
     return filtered_concreteness_norms
+
+def get_concreteness(data: pl.DataFrame,
+                     lexicon: pl.DataFrame,
+                     backbone: str = 'spacy',
+                     **kwargs: dict[str, str],
+                     ) -> pl.DataFrame:
+    """
+    Calculates the concreteness score of each word in a text.
+    The concreteness values are based on the mean human ratings of the
+    respective words' lemma in the used concreteness norms lexicon. 
+    NaN/Null values indicate that there is no entry for the respective 
+    word in the used concreteness norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the concreteness norms.
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the concreteness score of each
+            word in the text data. The concreteness score is stored in a 
+            new column called 'concreteness'.
+    """
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col="Word",
+                               lexicon_rating_col="Conc.M",
+                               new_col_name="concreteness",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
 
 def get_avg_concreteness(data: pl.DataFrame,
                          lexicon: pl.DataFrame,
@@ -581,6 +618,43 @@ def load_aoa_norms(path: str,
         )
     return aoa_norms
 
+def get_aoa(data: pl.DataFrame,
+            lexicon: pl.DataFrame,
+            backbone: str = 'spacy',
+            **kwargs: dict[str, str],
+            ) -> pl.DataFrame:
+    """
+    Calculates the age of acquisition score of each word in a text.
+    The age of acquisition values are based on the mean human ratings of
+    the respective words' lemma in the used age of acquisition norms
+    lexicon. NaN/Null values indicate that there is no entry for the
+    respective word in the used age of acquisition norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the age of acquisition norms.
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the age of acquisition score
+            of each word in the text data. The age of acquisition score is
+            stored in a new column called 'aoa'.
+    """
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col="Word",
+                               lexicon_rating_col="Rating.Mean",
+                               new_col_name="aoa",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
+
 def get_avg_aoa(data: pl.DataFrame,
                 lexicon: pl.DataFrame,
                 backbone: str = 'spacy',
@@ -932,6 +1006,43 @@ def load_prevalence_norms(path: str,
 
     return prevalence_norms
 
+def get_prevalence(data: pl.DataFrame,
+                   lexicon: pl.DataFrame,
+                   backbone: str = 'spacy',
+                   **kwargs: dict[str, str],
+                   ) -> pl.DataFrame:
+    """
+    Calculates the prevalence score of each word in a text.
+    The prevalence values are based on the mean human ratings of the
+    respective words' lemma in the used prevalence norms lexicon.
+    NaN/Null values indicate that there is no entry for the respective
+    word in the used prevalence norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the word prevalence norms.
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the prevalence score of each
+            word in the text data. The prevalence score is stored in a new
+            column called 'prevalence'.
+    """
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col="Word",
+                               lexicon_rating_col="Prevalence",
+                               new_col_name="prevalence",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
+
 def get_avg_prevalence(data: pl.DataFrame,
                        lexicon: pl.DataFrame,
                        backbone: str = 'spacy',
@@ -1184,6 +1295,43 @@ def load_socialness_norms(path: str,
     socialness_norms = pl.read_csv(path)
 
     return socialness_norms
+
+def get_socialness(data: pl.DataFrame,
+                   lexicon: pl.DataFrame,
+                   backbone: str = 'spacy',
+                   **kwargs: dict[str, str],
+                   ) -> pl.DataFrame:
+    """
+    Calculates the socialness score of each word in a text.
+    The socialness values are based on the mean human ratings of the
+    respective words' lemma in the used socialness norms lexicon.
+    NaN/Null values indicate that there is no entry for the respective
+    word in the used socialness norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the socialness norms.
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the socialness scores of the 
+            text data. The socialness scores are stored in a new column 
+            named 'socialness'.
+    """
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col="Word",
+                               lexicon_rating_col="Mean",
+                               new_col_name="socialness",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
 
 def get_avg_socialness(data: pl.DataFrame,
                        lexicon: pl.DataFrame,
@@ -1521,6 +1669,43 @@ def load_iconicity_norms(path: str,
     """
     iconicity_norms = pl.read_csv(path)
     return iconicity_norms
+
+def get_iconicity(data: pl.DataFrame,
+                  lexicon: pl.DataFrame,
+                  backbone: str = 'spacy',
+                  **kwargs: dict[str, str],
+                  ) -> pl.DataFrame:
+    """
+    Calculates the iconicity score of each word in a text.
+    The iconicity values are based on the mean human ratings of the
+    respective words' lemma in the used iconicity norms lexicon.
+    NaN/Null values indicate that there is no entry for the respective
+    word in the used iconicity norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the iconicity norms.
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the iconicity scores of the
+            text data. The iconicity scores are stored in a new column
+            named 'iconicity'.
+    """
+    data = get_rating_per_word(data=data,
+                               lexicon=lexicon,
+                               lexicon_word_col="word",
+                               lexicon_rating_col="rating",
+                               new_col_name="iconicity",
+                               backbone=backbone,
+                               **kwargs
+                               )
+
+    return data
 
 def get_avg_iconicity(data: pl.DataFrame,
                         lexicon: pl.DataFrame,
@@ -1893,6 +2078,54 @@ def load_sensorimotor_norms(path: str,
         )
 
     return sensorimotor_norms
+
+def get_sensorimotor(data: pl.DataFrame,
+                     lexicon: pl.DataFrame,
+                     sensorimotor_vars: list[str] = SENSORIMOTOR_VARS,
+                     language: str = "en",
+                     backbone: str = 'spacy',
+                     **kwargs: dict[str, str],
+                     ) -> pl.DataFrame:
+    """
+    Calculates the sensorimotor variable score of each word in a text.
+    The sensorimotor values are based on the mean human ratings of the
+    respective words' lemma in the used sensorimotor norms lexicon.
+    NaN/Null values indicate that there is no entry for the respective
+    word in the used sensorimotor norms lexicon.
+
+    Args:
+        data (pl.DataFrame): A Polars DataFrame containing the text data.
+        lexicon (pl.DataFrame):
+            A Polars DataFrame containing the sensorimotor norms.
+        sensorimotor_vars (list[str]):
+            A list of sensorimotor variables to calculate the score for.
+            Defaults to SENSORIMOTOR_VARS.
+        language (str):
+            The language of the sensorimotor norms. Defaults to "en".
+        backbone (str):
+            The NLP library used to process the text data.
+            Either 'spacy' or 'stanza'.
+        
+    Returns:
+        data (pl.DataFrame):
+            A Polars DataFrame containing the sensorimotor variable scores
+            of the text data. The sensorimotor variable scores are stored in
+            new columns named '{var}_sensorimotor' where {var} is the
+            sensorimotor variable.
+    """
+    sensorimotor_vars = sensorimotor_vars[language]
+
+    for var in sensorimotor_vars:
+        data = get_rating_per_word(data=data,
+                                   lexicon=lexicon,
+                                   lexicon_word_col="Word",
+                                   lexicon_rating_col=f"{var}.mean",
+                                   new_col_name=f"{var}_sensorimotor",
+                                   backbone=backbone,
+                                   **kwargs
+                                   )
+
+    return data
 
 def get_avg_sensorimotor(data: pl.DataFrame,
                          lexicon: pl.DataFrame,
